@@ -20,7 +20,7 @@ public class LibraryService {
      * Registers a member under the given id.
      *
      * @param memberId the id to register the member under
-     * @param name     the name of the member
+     * @param name the name of the member
      */
     public void registerMember(int memberId, String name) {
         members.put(memberId, name);
@@ -35,9 +35,11 @@ public class LibraryService {
      */
     public String findMemberById(int memberId) throws MemberNotFoundException {
         String name = members.get(memberId);
+
         if (name == null) {
             throw new MemberNotFoundException(memberId);
         }
+
         return name;
     }
 
@@ -50,33 +52,42 @@ public class LibraryService {
      * @throws IllegalArgumentException when copies is negative
      */
     public int addBook(String title, int copies) {
+
         if (copies < 0) {
-            throw new IllegalArgumentException("Copies cannot be negative.");
+            throw new IllegalArgumentException(
+                    "Copies cannot be negative.");
         }
+
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("A title is required.");
+            throw new IllegalArgumentException(
+                    "A title is required.");
         }
+
         int total = catalogue.getOrDefault(title, 0) + copies;
+
         catalogue.put(title, total);
+
         return total;
     }
 
     /**
-     * Issues one copy of the given title and lowers the available copies by one.
-     * The caller is told through the return value how many copies are left, and
-     * BookUnavailableException is thrown when the last copy has already gone.
+     * Issues one copy of the given title and lowers available copies by one.
      *
      * @param title the title being issued
      * @return the copies left after the issue
-     * @throws BookUnavailableException when no copies of the title are left
+     * @throws BookUnavailableException when no copies are left
      */
     public int issueBook(String title) throws BookUnavailableException {
+
         int available = catalogue.getOrDefault(title, 0);
+
         if (available == 0) {
             throw new BookUnavailableException(
                     "No copies of '" + title + "' are available to issue.");
         }
+
         catalogue.put(title, available - 1);
+
         return available - 1;
     }
 
@@ -84,14 +95,17 @@ public class LibraryService {
      * Extends the loan of a title by the given number of days.
      *
      * @param title the title being renewed
-     * @param days  how many days to add to the loan
+     * @param days how many days to add to the loan
      * @return the new due date recorded for the loan
      * @throws IllegalArgumentException when days is not positive
      */
     public LocalDate renewBook(String title, int days) {
+
         if (days <= 0) {
-            throw new IllegalArgumentException("A renewal needs at least one day.");
+            throw new IllegalArgumentException(
+                    "A renewal needs at least one day.");
         }
+
         return LocalDate.now().plusDays(days);
     }
 
@@ -102,7 +116,12 @@ public class LibraryService {
      * @return the copies now available for the title
      */
     public int returnBook(String title) {
-        return catalogue.getOrDefault(title, 0) + 1;
+
+        int total = catalogue.getOrDefault(title, 0) + 1;
+
+        catalogue.put(title, total);
+
+        return total;
     }
 
     /**
@@ -116,15 +135,18 @@ public class LibraryService {
     }
 
     /**
-     * Returns the total copies on loan across every title in the catalogue.
+     * Returns the total copies in the catalogue.
      *
      * @return the sum of the available copies of all titles
      */
     public int outstanding() {
+
         int total = 0;
+
         for (int copies : catalogue.values()) {
             total += copies;
         }
+
         return total;
     }
 
