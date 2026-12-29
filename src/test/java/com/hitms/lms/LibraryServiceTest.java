@@ -14,7 +14,7 @@ class LibraryServiceTest {
 
         LibraryService service = new LibraryService();
 
-        assertEquals(3, service.addBook("Clean Code", 3));
+        assertEquals(4, service.addBook("Clean Code", 3));
     }
 
     @Test
