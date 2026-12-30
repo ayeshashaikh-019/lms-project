@@ -5,21 +5,30 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Holds the catalogue and the add, issue and return operations of the library.
+ * Manages the library catalogue and member records.
  *
- * <p>Every method takes what it needs as an argument or returns the result, so
- * nothing here relies on shared static state.
+ * <p>Provides operations for adding, issuing, returning and renewing books,
+ * as well as registering and looking up library members.
  */
 public class LibraryService {
 
+    /** Stores book titles and their currently available copies. */
     private final Map<String, Integer> catalogue = new LinkedHashMap<>();
 
+    /** Stores registered member IDs and their corresponding names. */
     private final Map<Integer, String> members = new LinkedHashMap<>();
 
     /**
-     * Registers a member under the given id.
+     * Creates an empty library service.
+     */
+    public LibraryService() {
+        // The maps are initialized when the object is created.
+    }
+
+    /**
+     * Registers a member under the given ID.
      *
-     * @param memberId the id to register the member under
+     * @param memberId the ID to register the member under
      * @param name the name of the member
      */
     public void registerMember(int memberId, String name) {
@@ -29,9 +38,9 @@ public class LibraryService {
     /**
      * Looks up the name of a registered member.
      *
-     * @param memberId the id to look up
-     * @return the name on record for that id
-     * @throws MemberNotFoundException when the id is not registered
+     * @param memberId the ID to look up
+     * @return the name recorded for that ID
+     * @throws MemberNotFoundException when the ID is not registered
      */
     public String findMemberById(int memberId)
             throws MemberNotFoundException {
@@ -46,12 +55,13 @@ public class LibraryService {
     }
 
     /**
-     * Adds copies of a title, or tops up a title that is already there.
+     * Adds copies of a title or increases the copies of an existing title.
      *
      * @param title the title to add
-     * @param copies how many copies to add
-     * @return the copies now available for the title
-     * @throws IllegalArgumentException when copies is negative
+     * @param copies the number of copies to add
+     * @return the total number of available copies after adding
+     * @throws IllegalArgumentException if copies is negative or title is
+     * null or blank
      */
     public int addBook(String title, int copies) {
 
@@ -73,11 +83,12 @@ public class LibraryService {
     }
 
     /**
-     * Issues one copy of the given title and lowers available copies by one.
+     * Issues one copy of the given title and decreases available copies by one.
      *
      * @param title the title being issued
-     * @return the copies left after the issue
-     * @throws BookUnavailableException when no copies are left
+     * @return the number of available copies remaining after the issue
+     * @throws BookUnavailableException if the title is not in the catalogue
+     * or no copies are available
      */
     public int issueBook(String title) throws BookUnavailableException {
 
@@ -94,12 +105,12 @@ public class LibraryService {
     }
 
     /**
-     * Extends the loan of a title by the given number of days.
+     * Calculates a new due date for a renewed loan.
      *
      * @param title the title being renewed
-     * @param days how many days to add to the loan
-     * @return the new due date recorded for the loan
-     * @throws IllegalArgumentException when days is not positive
+     * @param days the number of days to add to the current date
+     * @return the calculated renewal due date
+     * @throws IllegalArgumentException if days is not positive
      */
     public LocalDate renewBook(String title, int days) {
 
@@ -112,10 +123,10 @@ public class LibraryService {
     }
 
     /**
-     * Returns a copy of a title to the shelf.
+     * Returns one copy of a title to the library catalogue.
      *
      * @param title the title being returned
-     * @return the copies now available for the title
+     * @return the total number of available copies after the return
      */
     public int returnBook(String title) {
 
@@ -127,19 +138,20 @@ public class LibraryService {
     }
 
     /**
-     * Returns whether at least one copy of the title is on the shelf.
+     * Checks whether at least one copy of a title is available.
      *
      * @param title the title to check
-     * @return true when a copy can be issued, false otherwise
+     * @return true if at least one copy is available, otherwise false
      */
     public boolean isAvailable(String title) {
         return catalogue.getOrDefault(title, 0) > 0;
     }
 
     /**
-     * Returns the total copies in the catalogue.
+     * Calculates the total number of currently available copies
+     * across all titles in the catalogue.
      *
-     * @return the sum of the available copies of all titles
+     * @return the total number of available copies
      */
     public int outstanding() {
 
@@ -153,9 +165,9 @@ public class LibraryService {
     }
 
     /**
-     * Returns how many titles the library holds.
+     * Returns the number of distinct titles recorded in the catalogue.
      *
-     * @return the number of distinct titles in the catalogue
+     * @return the number of distinct titles
      */
     public int titleCount() {
         return catalogue.size();
