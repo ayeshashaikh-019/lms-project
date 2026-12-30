@@ -33,7 +33,9 @@ public class LibraryService {
      * @return the name on record for that id
      * @throws MemberNotFoundException when the id is not registered
      */
-    public String findMemberById(int memberId) throws MemberNotFoundException {
+    public String findMemberById(int memberId)
+            throws MemberNotFoundException {
+
         String name = members.get(memberId);
 
         if (name == null) {
